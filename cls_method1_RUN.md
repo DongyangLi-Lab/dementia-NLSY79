@@ -1,6 +1,6 @@
 # 运行方法一（含 TabICL）
 
-`cls_method1.py` 会在全部 HRS 数据上比较 15 种设置：ElasticNet、CatBoost、LightGBM 各 4 种，TabICL 2 种（n_estimators = 16 和 32），另外再跑一台只用基线认知和年龄的对照机器。然后给 NLSY79 每个人算受损概率。
+`cls_method1.py` 会在全部 HRS 数据上比较 14 种设置：ElasticNet、CatBoost、LightGBM 各 4 种，TabICL 2 种（n_estimators = 16 和 32）。另外还会跑一台只用基线认知和年龄的对照机器，它不参加比较。然后给 NLSY79 每个人算受损概率。
 
 在 16GB 内存的 Mac 上，TabICL 会因为内存不够卡住，所以请在内存更大或有 GPU 的机器上跑。
 
