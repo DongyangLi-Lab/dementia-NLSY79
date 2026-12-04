@@ -4,8 +4,8 @@
     python cls_method2.py
 
 结构照搬东阳 workflow.py 里的 target()：
-  - 只用 NLSY79 的练习部分（analysis_role = development，1845 人）训练、挑设置
-  - 锁住的 460 人（locked_test）只让机器猜，不对答案；对答案留到最后一步
+  - 只用 NLSY79 的练习部分（analysis_role = development，8 年那一组里有 893 人）训练、挑设置
+  - 锁住的 224 人（locked_test）只让机器猜，不对答案；对答案留到最后一步
   - 试用清单、随机种子、线程数：读东阳的 planning/experiment_config.json 里的 target_grids
   - 数据预处理：和方法一一样，借用东阳的 FittedRegressor.design()
 
@@ -24,7 +24,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from cls_method1 import CONFIG, CUTOFF, DATA, FittedClassifier, best_f1_threshold, settings
+from cls_method1 import (CONFIG, CUTOFF, DATA, HORIZON, FittedClassifier, best_f1_threshold,
+                         fixed_horizon, settings)
 from part2_models.data import load_data
 
 
@@ -45,16 +46,16 @@ def cross_validate(dev, features, learner, params, config):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--method1', type=Path, default=Path('runs/cls/method1'))
+    parser.add_argument('--method1', type=Path, default=Path('runs/cls8/method1'))
     parser.add_argument('--transfer', type=Path, default=Path('runs/main/transfer'))
-    parser.add_argument('--out', type=Path, default=Path('runs/cls/method2'))
+    parser.add_argument('--out', type=Path, default=Path('runs/cls8/method2'))
     args = parser.parse_args()
 
     config = json.loads(Path(CONFIG).read_text())
     frames, spec = load_data(DATA)
 
     # 把 HRS 带来的三种信息接到 NLSY 每个人身上
-    nlsy = frames['NLSY79']
+    nlsy = fixed_horizon(frames['NLSY79'])  # 只用 8 年那一组
     s_prob = pd.read_csv(args.method1 / 'nlsy_predictions.csv')[['pair_id', 'S_prob']]
     dongyang = pd.read_csv(args.transfer / 'transfer_predictions.csv.gz')[['pair_id', 'S_score', 'S_delta']]
     nlsy = nlsy.merge(s_prob, on='pair_id', validate='one_to_one').merge(dongyang, on='pair_id', validate='one_to_one')
@@ -86,7 +87,7 @@ def main():
                     best = {'params': params, 'AUROC': auroc, 'AUPRC': average_precision_score(dev.y, prob), 'prob': prob}
             # 第 3 步：用交叉验证结果定阈值
             threshold = best_f1_threshold(dev.y, best['prob'], None)
-            # 第 4 步：用全部练习部分重新训练，然后让机器猜考卷上的 460 人
+            # 第 4 步：用全部练习部分重新训练，然后让机器猜考卷上的人
             final = FittedClassifier(learner, features, best['params'], config['seed'], config['threads'])
             final.fit(dev, dev.y)
             name = f'{learner}_{variant}'
@@ -102,7 +103,8 @@ def main():
     pd.DataFrame(rows).to_csv(args.out / 'dev_cv_results.csv', index=False)
     output.to_csv(args.out / 'locked_predictions.csv', index=False)  # 只有预测，没有真实结果
     (args.out / 'selection.json').write_text(json.dumps(
-        {'models': info, 'cutoff': CUTOFF, 'test_outcomes_used': False}, indent=2, ensure_ascii=False))
+        {'models': info, 'cutoff': CUTOFF, 'horizon_years': HORIZON, 'n_development': len(dev),
+         'n_locked_test': len(test), 'test_outcomes_used': False}, indent=2, ensure_ascii=False))
     print('\n结果已保存到', args.out, '（考卷的真实结果没有被使用）')
 
 

@@ -1,7 +1,8 @@
 """方法一（是/否版本）：在 HRS 上训练"会不会认知受损"的模型，再给 NLSY79 每个人算受损概率。
 
-运行方法（装了 TabICL 的环境里，见 cls_method1_RUN.md）：
-    python cls_method1.py
+运行方法（见 cls_method1_RUN.md）：
+    python cls_method1.py            # part2 环境：东阳清单的 12 种设置 + 对照机器，TabICL 不上场
+    python cls_method1.py --tabicl   # 装了 TabICL 的环境：接着上面的存档，只补跑 TabICL，再 14 种一起比
 
 和东阳的版本保持一致的地方：
   - 数据预处理：直接借用东阳的 FittedRegressor.design()（补缺失值、统一尺度、分组变量处理）
@@ -17,6 +18,9 @@
 
 每试完一种设置就把结果存进 <out>/progress/，中途断了重新运行同一条命令就会接着跑。
 这个脚本不会看 NLSY79 的真实结局，只输出预测。对答案留到最后一步。
+
+时间区间：只用 8 年那一组（结局调查年份 - 基线调查年份 = 8），HRS 10,665 对，NLSY79 1,117 人。
+之前 4-16 年版本的结果在 runs/cls/，不会被覆盖。
 """
 import argparse
 import importlib.metadata
@@ -36,11 +40,13 @@ from part2_models.estimators import FittedRegressor
 DATA = 'local_data/02_model_ready_cohort_pairs_v1.zip'
 CONFIG = 'planning/experiment_config.json'  # 东阳的正式实验配置
 CUTOFF = 11  # 结局分数 <= 11 算"认知受损"（Langa-Weir：痴呆 + CIND）
+HORIZON = 8  # 东阳 11 月 24 日的决定：只用结局调查年份 - 基线调查年份 = 8 的记录
 
 # TabICL 的试用清单：n_estimators 照学姐论文试 16 和 32。
 # batch_size 只影响内存和速度、不影响结果（实测 8 和 16 的预测完全相同），所以固定为 8。
 TABICL_GRID = {'n_estimators': [16, 32], 'batch_size': [8]}
 TABICL_CHECKPOINT = 'tabicl-classifier-v1.1-0506.ckpt'  # 和学姐论文用的同一个版本
+OUTPUTS = ['hrs_cv_results.csv', 'nlsy_predictions.csv', 'selection.json']  # 跑完后保存的三个结果文件
 PREDICT_CHUNK = 1000  # 每次只猜 1000 人，省内存（实测分批猜和一次猜完结果完全相同）
 
 # 对照机器只看这两项（学姐文档："只用基线认知和年龄的简单模型"）
@@ -90,6 +96,12 @@ class FittedClassifier(FittedRegressor):
         z = self.design(data)
         return np.concatenate([self.model.predict_proba(z[i:i + PREDICT_CHUNK])[:, 1]
                                for i in range(0, len(z), PREDICT_CHUNK)])
+
+
+def fixed_horizon(frame):
+    """只留下 8 年那一组。按调查年份相减算，所以实际间隔（followup_years）大约在 6.6 到 9 年多之间。"""
+    keep = (frame.outcome_survey_year - frame.baseline_survey_year).eq(HORIZON)
+    return frame.loc[keep].reset_index(drop=True)
 
 
 def settings(grid):
@@ -152,21 +164,31 @@ def versions():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--out', type=Path, default=Path('runs/cls/method1_v2'))
+    parser.add_argument('--out', type=Path, default=Path('runs/cls8/method1'))
+    parser.add_argument('--tabicl', action='store_true', help='让 TabICL 也参加比较（需要装了 TabICL 的环境）')
     args = parser.parse_args()
-    if (args.out / 'selection.json').exists():
-        raise SystemExit(f'{args.out} 已经跑完了。要重跑请换一个 --out 文件夹，旧结果不覆盖。')
+    done = args.out / 'selection.json'
+    if done.exists():
+        if args.tabicl and not json.loads(done.read_text())['tabicl_included']:
+            # 之前跑的是不含 TabICL 的版本：把那份结果挪到子文件夹留底，然后接着跑 TabICL
+            keep = args.out / 'without_tabicl'
+            keep.mkdir()
+            for name in OUTPUTS:
+                (args.out / name).rename(keep / name)
+            print(f'不含 TabICL 的旧结果已挪到 {keep}，现在接着跑 TabICL\n', flush=True)
+        else:
+            raise SystemExit(f'{args.out} 已经跑完了。要重跑请换一个 --out 文件夹，旧结果不覆盖。')
 
     config = json.loads(Path(CONFIG).read_text())
     frames, spec = load_data(DATA)
     features = spec['features']['feature_sets'][config['source_feature_set']]  # 和东阳一样：共有的 29 个变量
-    hrs = frames['HRS'].reset_index(drop=True)
+    hrs = fixed_horizon(frames['HRS'])
     hrs['y'] = (hrs.outcome_cognition27 <= CUTOFF).astype(int)        # 第 1 步：贴标签
     w = pair_weights(hrs)                                             # 一人多对时，每人总权重相同
 
     # 存档前先记下这次的设定；接着跑时设定必须一样，否则存档不能混用
     grids = dict(config['endpoint_grids'], tabicl=TABICL_GRID)       # 东阳的 12 种 + TabICL 2 种
-    plan = {'cutoff': CUTOFF, 'features': features, 'grids': grids, 'reference_features': REFERENCE_FEATURES,
+    plan = {'cutoff': CUTOFF, 'horizon_years': HORIZON, 'features': features, 'grids': grids, 'reference_features': REFERENCE_FEATURES,
             'seed': config['seed'], 'threads': config['threads'], 'tabicl_checkpoint': TABICL_CHECKPOINT}
     progress = args.out / 'progress'
     progress.mkdir(parents=True, exist_ok=True)
@@ -179,6 +201,9 @@ def main():
     # 第 2 步：试用清单里每种组合都做一次交叉验证，按 AUROC 挑最好的
     rows, best = [], None
     for learner, grid in grids.items():
+        if learner == 'tabicl' and not args.tabicl:
+            print('TabICL 这次不上场（没有加 --tabicl）', flush=True)
+            continue
         for params in settings(grid):
             prob = cross_validate_saved(hrs, features, learner, params, config, progress)
             auroc = roc_auc_score(hrs.y, prob, sample_weight=w)
@@ -208,7 +233,7 @@ def main():
     final.fit(hrs, hrs.y, w)
     reference = FittedClassifier('reference', REFERENCE_FEATURES, {}, config['seed'], config['threads'])
     reference.fit(hrs, hrs.y, w)
-    nlsy = frames['NLSY79']
+    nlsy = fixed_horizon(frames['NLSY79'])
     out = nlsy[['pair_id', 'person_id', 'household_id', 'cv_fold5', 'analysis_role']].copy()
     out['S_prob'] = final.predict_proba(nlsy)
     out['predicted_impaired'] = (out.S_prob >= threshold).astype(int)
@@ -220,10 +245,13 @@ def main():
     # selection.json 最后写：它存在就说明整个流程跑完了
     (args.out / 'selection.json').write_text(json.dumps(
         {'winner': best['learner'], 'params': best['params'], 'hrs_cv_auroc': best['AUROC'],
-         'threshold': threshold, 'cutoff': CUTOFF, 'features': features,
+         'threshold': threshold, 'cutoff': CUTOFF, 'horizon_years': HORIZON, 'tabicl_included': args.tabicl,
+         'n_hrs_pairs': len(hrs), 'n_nlsy': len(nlsy), 'features': features,
          'reference': {'features': REFERENCE_FEATURES, 'hrs_cv_auroc': ref_auroc, 'threshold': ref_threshold},
          'tabicl_checkpoint': TABICL_CHECKPOINT, 'versions': versions()}, indent=2, ensure_ascii=False))
     print('结果已保存到', args.out)
+    if not args.tabicl:
+        print('注意：这份结果不含 TabICL，胜出的只是东阳清单 12 种设置里最好的。')
 
 
 if __name__ == '__main__':
