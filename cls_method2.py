@@ -11,10 +11,13 @@
 
 几个版本的机器（"变量"指放进去的资料）：
   C        ：两个调查共有的 29 个变量
-  A        ：C + NLSY79 独有的 82 个变量
-  B_prob   ：A + 方法一算出的受损概率（学姐文档里的主分析）
-  B_score  ：A + 东阳 HRS 模型预测的分数（学姐文档里的敏感性分析 1）
-  B_change ：A + 东阳 HRS 轨迹模型算的预期变化（学姐文档里的敏感性分析 2）
+  A        ：C + NLSY79 独有的变量（82 个里去掉缺失超过一半的 16 个，剩 66 个；A 一共 95 个）
+  B_prob   ：A + 方法一算出的受损概率（主分析，学姐 12 月 3 日邮件）
+  B_score  ：A + 东阳 HRS 模型预测的分数（敏感性分析）
+  B_change ：A + 东阳 HRS 轨迹模型算的预期变化（敏感性分析）
+
+缺失比例只在练习部分上数，不看锁住的人。
+注意：B_score 和 B_change 用的 S_score、S_delta 来自东阳在 4-16 年 HRS 上训练的模型（runs/main/transfer）。
 """
 import argparse
 import json
@@ -24,8 +27,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from cls_method1 import (CONFIG, CUTOFF, DATA, HORIZON, FittedClassifier, best_f1_threshold,
-                         fixed_horizon, settings)
+from cls_method1 import (CONFIG, CUTOFF, DATA, HORIZON, MAX_MISSING, FittedClassifier, best_f1_threshold,
+                         drop_high_missing, fixed_horizon, settings)
 from part2_models.data import load_data
 
 
@@ -68,7 +71,10 @@ def main():
     print(f'练习部分 {len(dev)} 人（其中受损 {dev.y.sum()} 人）；考卷 {len(test)} 人（只猜，不对答案）\n')
 
     sets = spec['features']['feature_sets']
-    common, additional = list(sets['common_primary29']), list(sets['nlsy_additional82'])
+    common, dropped_common = drop_high_missing(dev, list(sets['common_primary29']))
+    additional, dropped_additional = drop_high_missing(dev, list(sets['nlsy_additional82']))
+    dropped = {**dropped_common, **dropped_additional}
+    print(f'共有变量 {len(common)} 个，NLSY79 独有变量 {len(additional)} 个；因缺失太多去掉 {len(dropped)} 个\n')
     variants = {'C': common, 'A': common + additional,
                 'B_prob': common + additional + ['S_prob'],
                 'B_score': common + additional + ['S_score'],
@@ -103,7 +109,10 @@ def main():
     pd.DataFrame(rows).to_csv(args.out / 'dev_cv_results.csv', index=False)
     output.to_csv(args.out / 'locked_predictions.csv', index=False)  # 只有预测，没有真实结果
     (args.out / 'selection.json').write_text(json.dumps(
-        {'models': info, 'cutoff': CUTOFF, 'horizon_years': HORIZON, 'n_development': len(dev),
+        {'models': info, 'cutoff': CUTOFF, 'horizon_years': HORIZON, 'main_analysis': 'B_prob',
+         'S_prob_from': json.loads((args.method1 / 'selection.json').read_text())['winner'],
+         'max_missing': MAX_MISSING, 'dropped_features': dropped,
+         'n_features': {name: len(features) for name, features in variants.items()}, 'n_development': len(dev),
          'n_locked_test': len(test), 'test_outcomes_used': False}, indent=2, ensure_ascii=False))
     print('\n结果已保存到', args.out, '（考卷的真实结果没有被使用）')
 

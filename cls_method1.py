@@ -40,6 +40,7 @@ from part2_models.estimators import FittedRegressor
 DATA = 'local_data/02_model_ready_cohort_pairs_v1.zip'
 CONFIG = 'planning/experiment_config.json'  # 东阳的正式实验配置
 CUTOFF = 11  # 结局分数 <= 11 算"认知受损"（Langa-Weir：痴呆 + CIND）
+MAX_MISSING = 0.5  # 训练数据里缺失超过这个比例的变量不用（学姐 12 月 3 日邮件：NLSY79 独有变量去掉 16 个）
 HORIZON = 8  # 东阳 11 月 24 日的决定：只用结局调查年份 - 基线调查年份 = 8 的记录
 
 # TabICL 的试用清单：n_estimators 照学姐论文试 16 和 32。
@@ -102,6 +103,13 @@ def fixed_horizon(frame):
     """只留下 8 年那一组。按调查年份相减算，所以实际间隔（followup_years）大约在 6.6 到 9 年多之间。"""
     keep = (frame.outcome_survey_year - frame.baseline_survey_year).eq(HORIZON)
     return frame.loc[keep].reset_index(drop=True)
+
+
+def drop_high_missing(train, features):
+    """只看训练数据：缺失比例超过 MAX_MISSING 的变量去掉。返回留下的变量，和去掉的变量及其缺失比例。"""
+    rate = train[features].isna().mean()
+    dropped = {name: round(float(rate[name]), 4) for name in features if rate[name] > MAX_MISSING}
+    return [name for name in features if name not in dropped], dropped
 
 
 def settings(grid):
@@ -184,6 +192,8 @@ def main():
     features = spec['features']['feature_sets'][config['source_feature_set']]  # 和东阳一样：共有的 29 个变量
     hrs = fixed_horizon(frames['HRS'])
     hrs['y'] = (hrs.outcome_cognition27 <= CUTOFF).astype(int)        # 第 1 步：贴标签
+    features, dropped = drop_high_missing(hrs, features)              # 共有变量缺失都很少，一个也不会去掉
+    print(f'用 {len(features)} 个变量，因缺失太多去掉 {len(dropped)} 个', flush=True)
     w = pair_weights(hrs)                                             # 一人多对时，每人总权重相同
 
     # 存档前先记下这次的设定；接着跑时设定必须一样，否则存档不能混用
@@ -246,7 +256,8 @@ def main():
     (args.out / 'selection.json').write_text(json.dumps(
         {'winner': best['learner'], 'params': best['params'], 'hrs_cv_auroc': best['AUROC'],
          'threshold': threshold, 'cutoff': CUTOFF, 'horizon_years': HORIZON, 'tabicl_included': args.tabicl,
-         'n_hrs_pairs': len(hrs), 'n_nlsy': len(nlsy), 'features': features,
+         'n_hrs_pairs': len(hrs), 'n_nlsy': len(nlsy),
+         'max_missing': MAX_MISSING, 'dropped_features': dropped, 'features': features,
          'reference': {'features': REFERENCE_FEATURES, 'hrs_cv_auroc': ref_auroc, 'threshold': ref_threshold},
          'tabicl_checkpoint': TABICL_CHECKPOINT, 'versions': versions()}, indent=2, ensure_ascii=False))
     print('结果已保存到', args.out)
