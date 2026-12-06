@@ -1,0 +1,10 @@
+{
+  "status": "verified",
+  "settings_with_complete_oof": 15,
+  "hrs_pairs": 52023,
+  "nlsy_predictions": 2305,
+  "winner": "elasticnet",
+  "hrs_oof_auroc": 0.865223788368466,
+  "hrs_oof_auprc": 0.5562125131595013,
+  "nlsy_performance_evaluated": false
+}

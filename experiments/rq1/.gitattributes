@@ -1,0 +1,3 @@
+# Preserve the source and aggregate artifacts exactly as recorded on the run machine.
+code/** -text
+results/**/* -text

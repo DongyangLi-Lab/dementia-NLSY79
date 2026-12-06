@@ -1,0 +1,59 @@
+{
+  "winner": "elasticnet",
+  "params": {
+    "alpha": 0.01,
+    "l1_ratio": 0.1
+  },
+  "hrs_cv_auroc": 0.865223788368466,
+  "threshold": 0.253,
+  "cutoff": 11,
+  "features": [
+    "age_years",
+    "female",
+    "height_m",
+    "weight_kg",
+    "bmi",
+    "self_memory_0_4",
+    "employed",
+    "smoke_ever100",
+    "smoke_now",
+    "health_limits_work",
+    "education4__1",
+    "education4__2",
+    "education4__3",
+    "education4__4",
+    "race3__1",
+    "race3__2",
+    "race3__3",
+    "region4__1",
+    "region4__2",
+    "region4__3",
+    "region4__4",
+    "relationship4__1",
+    "relationship4__2",
+    "relationship4__3",
+    "relationship4__4",
+    "birth_year",
+    "followup_years",
+    "baseline_telephone",
+    "baseline_cognition27"
+  ],
+  "reference": {
+    "features": [
+      "baseline_cognition27",
+      "age_years"
+    ],
+    "hrs_cv_auroc": 0.841486147472965,
+    "threshold": 0.23
+  },
+  "tabicl_checkpoint": "tabicl-classifier-v1.1-0506.ckpt",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "catboost": "1.2.8",
+    "lightgbm": "4.5.0",
+    "tabicl": "0.1.3",
+    "torch": "2.8.0+cu128"
+  }
+}

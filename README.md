@@ -1,5 +1,7 @@
 # Part 2: HRS-to-NLSY79 cognitive prediction
 
+**Classification experiments:** [Verified RQ1 results and reproduction instructions](experiments/rq1/README.md) for the 4–16-year benchmark and fixed eight-year TabICL supplement. The current eight-year workflow starts in [cls_method1_RUN.md](cls_method1_RUN.md).
+
 This project tests whether models trained on HRS can predict later cognitive scores in NLSY79, and whether HRS-derived predictions of cognitive change improve models that use NLSY79 life-course information.
 
 | Data stage | Contents |
