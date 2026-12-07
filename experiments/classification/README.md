@@ -10,6 +10,7 @@ Aggregate results copied from the local `runs/` folders. No file here has one ro
 | `results/cls8/evaluate` | `cls_evaluate.py` | Main evaluation: method 1 on all NLSY79; method 2 repeated CV and locked test |
 | `results/cls8/evaluate_s8` | `cls_evaluate_s8.py` | Supplement: B_score / B_change with S from the 8-year score models |
 | `results/cls8/extra` | `cls_extra.py` | Supplement: calibration, S-only control, NRI/IDI |
+| `results/cls8/importance` | `cls_importance.py` | SHAP variable importance of the 8-year method 1 model |
 | `results/cls/...` | `cls_method1.py` (4–16-year run), `cls_hrs_ci.py`, `cls_evaluate_4_16.py` | Method 1, 4–16-year sample |
 | `results/score8/...` | `score8_method1.py`, `score8_method2.py`, `score8_evaluate.py` | 8-year score version |
 

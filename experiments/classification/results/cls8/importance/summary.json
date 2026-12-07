@@ -1,0 +1,14 @@
+{
+  "model": "Method 1 winner, 8-year sample",
+  "learner": "catboost",
+  "params": {
+    "iterations": 300,
+    "depth": 4,
+    "learning_rate": 0.03
+  },
+  "trained_on": "all 8-year HRS pairs (10665), pair_weights",
+  "refit_matches_saved_predictions": true,
+  "shap": "CatBoost ShapValues (log-odds scale)",
+  "aggregation": "SHAP summed over the preprocessed columns of each original variable, then mean absolute value (HRS weighted by pair_weights; NLSY79 unweighted)",
+  "nlsy_outcomes_used": false
+}
