@@ -1,0 +1,35 @@
+{
+  "rehearsal": false,
+  "cutoff": 11,
+  "horizon_years": 8,
+  "max_missing": 0.5,
+  "method1": {
+    "winner": "catboost",
+    "tabicl_included": false,
+    "people": 1117,
+    "impaired": 109,
+    "households": 1069,
+    "bootstrap_repeats": 2000,
+    "bootstrap_used": 2000
+  },
+  "method2_main": {
+    "design": "5-fold household-grouped stratified cross-validation, 10 repeats, all NLSY79 people; variables, settings and thresholds chosen inside each training part",
+    "primary_comparison": "catboost_B_prob - catboost_A",
+    "primary_metric": "AUROC",
+    "people": 1117,
+    "impaired": 109,
+    "households": 1069,
+    "bootstrap_repeats": 2000,
+    "bootstrap_used": 2000
+  },
+  "method2_supplement": {
+    "design": "development-trained models from cls_method2.py scored on locked_test",
+    "people": 224,
+    "impaired": 25,
+    "households": 215,
+    "bootstrap_repeats": 2000,
+    "bootstrap_used": 2000
+  },
+  "bootstrap": "Paired household resampling, percentile 95% interval",
+  "seed": 42
+}

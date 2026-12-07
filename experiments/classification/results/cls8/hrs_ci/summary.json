@@ -1,0 +1,17 @@
+{
+  "horizon_years": "8",
+  "hrs_pairs": 10665,
+  "hrs_people": 5850,
+  "impaired_pairs": 1352,
+  "households": 4570,
+  "winner": "catboost",
+  "params": {
+    "iterations": 300,
+    "depth": 4,
+    "learning_rate": 0.03
+  },
+  "weights": "pair_weights (each person equal total weight)",
+  "bootstrap": "Household resampling, percentile 95% interval",
+  "bootstrap_repeats": 2000,
+  "seed": 42
+}

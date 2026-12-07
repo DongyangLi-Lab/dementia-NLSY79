@@ -1,0 +1,12 @@
+{
+  "rehearsal": false,
+  "cutoff": 11,
+  "horizon_years": 8,
+  "calibration": "logistic recalibration on logit(prediction); in-the-large = intercept with slope fixed at 1",
+  "S_only": "S_prob as the only input; same folds as cls_evaluate.py (5-fold x 10) and development/locked_test as cls_method2.py",
+  "NRI": "two-category NRI at the thresholds already chosen inside each training part (max F1)",
+  "IDI": "difference in discrimination slopes",
+  "bootstrap": "Household resampling, percentile 95% interval",
+  "bootstrap_repeats": 2000,
+  "seed": 42
+}

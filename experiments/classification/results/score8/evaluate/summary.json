@@ -1,0 +1,29 @@
+{
+  "rehearsal": false,
+  "outcome": "outcome_cognition27",
+  "horizon_years": 8,
+  "max_missing": 0.5,
+  "method1": {
+    "winner": "catboost",
+    "reference": "simple (baseline cognition, age, follow-up years)",
+    "people": 1117,
+    "households": 1069,
+    "bootstrap_repeats": 2000
+  },
+  "method2_main": {
+    "design": "5-fold household-grouped cross-validation stratified by impairment, 10 repeats, all NLSY79 people; variables and settings chosen inside each training part",
+    "primary_comparison": "catboost_B_change - catboost_A",
+    "primary_metric": "RMSE",
+    "people": 1117,
+    "households": 1069,
+    "bootstrap_repeats": 2000
+  },
+  "method2_supplement": {
+    "design": "development-trained models from score8_method2.py scored on locked_test",
+    "people": 224,
+    "households": 215,
+    "bootstrap_repeats": 2000
+  },
+  "bootstrap": "Paired household resampling, percentile 95% interval",
+  "seed": 42
+}

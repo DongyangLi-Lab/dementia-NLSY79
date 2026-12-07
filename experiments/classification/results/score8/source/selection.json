@@ -1,0 +1,99 @@
+{
+  "endpoint_winner": "catboost",
+  "endpoint_cv": [
+    {
+      "learner": "elasticnet",
+      "n": 10665,
+      "RMSE": 3.244726616250713,
+      "MAE": 2.5278036567630062,
+      "R2": 0.41367358175623115,
+      "mean_prediction_error": 0.003565085933706073,
+      "calibration_intercept": -0.08100804899688385,
+      "calibration_slope": 1.0047497344280425
+    },
+    {
+      "learner": "catboost",
+      "n": 10665,
+      "RMSE": 3.2364949121410884,
+      "MAE": 2.5237327598333676,
+      "R2": 0.41664476787424776,
+      "mean_prediction_error": 0.008234548808271768,
+      "calibration_intercept": -0.2922287191331328,
+      "calibration_slope": 1.0174129531980853
+    },
+    {
+      "learner": "lightgbm",
+      "n": 10665,
+      "RMSE": 3.263137963865222,
+      "MAE": 2.544112266002746,
+      "R2": 0.40700079378678233,
+      "mean_prediction_error": -0.020940887439125516,
+      "calibration_intercept": 0.26379146767590395,
+      "calibration_slope": 0.9850830598261686
+    }
+  ],
+  "trajectory_cv": {
+    "n": 10665,
+    "RMSE": 3.2476261795709758,
+    "MAE": 2.5283605257599593,
+    "R2": 0.41262520363537425,
+    "mean_prediction_error": 0.0021785986717157858,
+    "calibration_intercept": 0.13935122355833934,
+    "calibration_slope": 0.9913189499570101
+  },
+  "simple_cv": {
+    "n": 10665,
+    "RMSE": 3.3825273408100065,
+    "MAE": 2.6363133823891056,
+    "R2": 0.36281451879420334,
+    "mean_prediction_error": -0.0003304763139439115,
+    "calibration_intercept": 0.020007460420204883,
+    "calibration_slope": 0.9987928821378206
+  },
+  "persistence_cv": {
+    "n": 10665,
+    "RMSE": 3.6771838289213816,
+    "MAE": 2.8250085470085473,
+    "R2": 0.24696714796311925,
+    "mean_prediction_error": 0.10067236467236466,
+    "calibration_intercept": 5.810957870758202,
+    "calibration_slope": 0.6395743131815032
+  },
+  "feature_set": "common_primary29",
+  "features": [
+    "age_years",
+    "female",
+    "height_m",
+    "weight_kg",
+    "bmi",
+    "self_memory_0_4",
+    "employed",
+    "smoke_ever100",
+    "smoke_now",
+    "health_limits_work",
+    "education4__1",
+    "education4__2",
+    "education4__3",
+    "education4__4",
+    "race3__1",
+    "race3__2",
+    "race3__3",
+    "region4__1",
+    "region4__2",
+    "region4__3",
+    "region4__4",
+    "relationship4__1",
+    "relationship4__2",
+    "relationship4__3",
+    "relationship4__4",
+    "birth_year",
+    "followup_years",
+    "baseline_telephone",
+    "baseline_cognition27"
+  ],
+  "dropped_features": {},
+  "horizon_years": 8,
+  "hrs_pairs": 10665,
+  "hrs_people": 5850,
+  "pilot": false
+}
