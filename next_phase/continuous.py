@@ -51,6 +51,22 @@ def naive_comparators(hrs, nlsy):
             'baseline_score_only': linear.predict(nlsy[simple])}
 
 
+def horizon_table(nlsy, dynamic, naive, primary, draws, seed):
+    """按随访时长分段（外加固定 8 年子样本）分别算主模型和朴素对照的成绩。"""
+    subsets = {band: nlsy.followup_band.eq(band).to_numpy() for band in c.BANDS}
+    assert sum(mask.sum() for mask in subsets.values()) == len(nlsy), 'Follow-up band labels do not match the data'
+    subsets['exactly_8_survey_years'] = c.eight_year(nlsy)
+    shown = {**{n: dynamic[n] for n in primary}, **naive}
+    result = {}
+    for name, mask in subsets.items():
+        if mask.sum() < 30:
+            result[name] = {'n': int(mask.sum()), 'note': '人数太少，不报告'}
+            continue
+        result[name] = c.bootstrap(nlsy.loc[mask].reset_index(drop=True), {n: p[mask] for n, p in shown.items()},
+                                   [(ref, new) for ref in naive for new in primary], draws, seed)
+    return result
+
+
 def internal_fold(nlsy, sets, config, grids, repeat, fold, train_ids, test_ids):
     """NLSY79 内部的一折：变量筛选和设置都只用训练部分。"""
     config = dict(config, threads=1)
@@ -154,16 +170,7 @@ def main():
     naive_eval = c.bootstrap(nlsy, {**naive, **{n: dynamic[n] for n in primary}},
                              [(ref, new) for ref in naive for new in primary], draws, seed)
 
-    horizons = {}
-    subsets = {band: nlsy.followup_band.eq(band).to_numpy() for band in c.BANDS}
-    subsets['exactly_8_survey_years'] = c.eight_year(nlsy)
-    for name, mask in subsets.items():
-        if mask.sum() < 30:
-            horizons[name] = {'n': int(mask.sum()), 'note': '人数太少，不报告'}
-            continue
-        horizons[name] = c.bootstrap(nlsy.loc[mask].reset_index(drop=True),
-                                     {n: p[mask] for n, p in {**dynamic, **naive}.items() if n in primary or n in naive},
-                                     [(ref, new) for ref in naive for new in primary], draws, seed)
+    horizons = horizon_table(nlsy, dynamic, naive, primary, draws, seed)
 
     print('\nB. 只用 8 年配对训练 HRS，和动态版本在同一批 NLSY79 8 年样本上比较', flush=True)
     mask = c.eight_year(nlsy)

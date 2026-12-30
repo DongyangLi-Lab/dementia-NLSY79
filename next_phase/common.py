@@ -22,7 +22,7 @@ CONFIG = ROOT / 'planning/experiment_config.json'
 BASELINE = 'baseline_cognition27'
 TARGET_KINDS = ['score', 'change']
 MAX_MISSING = 0.5
-BANDS = ['4_to_under_8', '8_to_under_12', '12_to_16']
+BANDS = ['4_to_lt8', '8_to_lt12', '12_to_16']
 
 
 def load(final=False):
