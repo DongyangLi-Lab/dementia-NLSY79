@@ -1,0 +1,16 @@
+role,learner,params,AUROC,AUPRC
+candidate,elasticnet,"{""alpha"": 0.01, ""l1_ratio"": 0.1}",0.865223788368466,0.5562125131595013
+candidate,elasticnet,"{""alpha"": 0.01, ""l1_ratio"": 0.5}",0.8629138709336646,0.5513608819308687
+candidate,elasticnet,"{""alpha"": 0.1, ""l1_ratio"": 0.1}",0.8594333232238153,0.5426564967146988
+candidate,elasticnet,"{""alpha"": 0.1, ""l1_ratio"": 0.5}",0.8446608223987131,0.5172997834520007
+candidate,catboost,"{""iterations"": 300, ""depth"": 4, ""learning_rate"": 0.03}",0.8648336315275753,0.5529814397180639
+candidate,catboost,"{""iterations"": 300, ""depth"": 4, ""learning_rate"": 0.1}",0.8613986693879234,0.5390142591798683
+candidate,catboost,"{""iterations"": 300, ""depth"": 6, ""learning_rate"": 0.03}",0.864134311993583,0.5497506167926592
+candidate,catboost,"{""iterations"": 300, ""depth"": 6, ""learning_rate"": 0.1}",0.8561695787130903,0.5208451401935045
+candidate,lightgbm,"{""n_estimators"": 300, ""num_leaves"": 15, ""learning_rate"": 0.03}",0.8606622267686479,0.5433934468124233
+candidate,lightgbm,"{""n_estimators"": 300, ""num_leaves"": 15, ""learning_rate"": 0.1}",0.8543252509001504,0.5265065828035498
+candidate,lightgbm,"{""n_estimators"": 300, ""num_leaves"": 31, ""learning_rate"": 0.03}",0.8591786130217831,0.5370795886564316
+candidate,lightgbm,"{""n_estimators"": 300, ""num_leaves"": 31, ""learning_rate"": 0.1}",0.848100548577623,0.5113336593530974
+candidate,tabicl,"{""n_estimators"": 16, ""batch_size"": 8}",0.8616889519649532,0.5501010244499863
+candidate,tabicl,"{""n_estimators"": 32, ""batch_size"": 8}",0.8614842627406254,0.5490837246318705
+reference,reference,{},0.841486147472965,0.5135569417329598

@@ -1,0 +1,29 @@
+{
+  "rehearsal": false,
+  "cutoff": 11,
+  "horizon_years": "4-16",
+  "method1": {
+    "winner": "elasticnet",
+    "params": {
+      "alpha": 0.01,
+      "l1_ratio": 0.1
+    },
+    "hrs_cv_auroc": 0.865223788368466,
+    "threshold": 0.253
+  },
+  "reference": {
+    "features": [
+      "baseline_cognition27",
+      "age_years"
+    ],
+    "hrs_cv_auroc": 0.841486147472965,
+    "threshold": 0.23
+  },
+  "bootstrap": "Paired household resampling, percentile 95% interval",
+  "seed": 42,
+  "people": 2305,
+  "impaired": 232,
+  "households": 2028,
+  "bootstrap_repeats": 2000,
+  "bootstrap_used": 2000
+}

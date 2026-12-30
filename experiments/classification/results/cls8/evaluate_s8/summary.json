@@ -1,0 +1,32 @@
+{
+  "rehearsal": false,
+  "cutoff": 11,
+  "horizon_years": 8,
+  "max_missing": 0.5,
+  "purpose": "Supplement: B_score and B_change rerun with S_score / S_delta from the 8-year score models (runs/score8/transfer) instead of the 4-16-year ones",
+  "method2_cv": {
+    "design": "same folds as cls_evaluate.py (5-fold x 10); A predictions reused from it",
+    "people": 1117,
+    "impaired": 109,
+    "households": 1069,
+    "bootstrap_repeats": 2000,
+    "bootstrap_used": 2000
+  },
+  "method2_locked_test": {
+    "design": "development-trained, scored on locked_test, as cls_method2.py",
+    "people": 224,
+    "impaired": 25,
+    "households": 215,
+    "bootstrap_repeats": 2000,
+    "bootstrap_used": 2000
+  },
+  "metrics": [
+    "AUROC",
+    "AUPRC",
+    "Brier",
+    "Accuracy",
+    "F1"
+  ],
+  "bootstrap": "Paired household resampling, percentile 95% interval",
+  "seed": 42
+}

@@ -1,0 +1,20 @@
+{
+  "status": "verified",
+  "horizon_survey_years": 8,
+  "hrs_pairs": 10665,
+  "hrs_people": 5850,
+  "household_folds": 5,
+  "target_evaluated": false,
+  "metrics": [
+    {
+      "n_estimators": 16,
+      "AUROC": 0.8689811567071288,
+      "AUPRC": 0.5610245957085642
+    },
+    {
+      "n_estimators": 32,
+      "AUROC": 0.868999562105718,
+      "AUPRC": 0.561119785650718
+    }
+  ]
+}

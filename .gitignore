@@ -1,10 +1,11 @@
-data/original data/
-
-# Benchmark outputs: imputation cache and individual-level predictions (HRS-derived data)
-results/cache/
-results/**/test_predictions.csv
-results/**/temporal_predictions.csv
+/local_data/
+*.zip
+*.csv
+!metadata/*.csv
+*.csv.gz
 __pycache__/
-
-# Local revision notes (not published)
-REVISION_LOG.md
+/runs/
+/.venv/
+*.joblib
+*.pkl
+*.cbm

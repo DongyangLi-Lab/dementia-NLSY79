@@ -1,0 +1,18 @@
+{
+  "run_cls_method1_local.py": "ba3d00736d9fb5f33ad72b7a60e962be4047e68b3039605d2844508fedac6136",
+  "cls_method1.py": "12f00866a239fc36aca7938a535a2d4a4cc2e1d64fc4962a73c94b49bdbd441d",
+  "experiment_config.json": "9d5ec480aefb8fc82ee3868e067ccfcebdf86bf515008a4bc9237583a07e47d6",
+  "02_model_ready_cohort_pairs_v1.zip": "c9d7c62bc284b56d49982e1ebba151b621501da6b2cb78e531c5720ec5d57f20",
+  "tabicl-classifier-v1.1-0506.ckpt": "cd0296d7eacd4f8fb502be3e3a92900a2b0071faf8a9f6cd323a13afcb641ace",
+  "estimators.py": "19a4187e378eb1e848245e212389f488d94afae077e05db4678c5a8df402f129",
+  "stage2_config.json": "87c1d961b87a2d0d6a7eba879eee8c99f43b4c8e7d9c81ac69d8a00a81ca4522",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "catboost": "1.2.8",
+    "lightgbm": "4.5.0",
+    "tabicl": "0.1.3",
+    "torch": "2.8.0+cu128"
+  }
+}

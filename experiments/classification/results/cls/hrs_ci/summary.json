@@ -1,0 +1,16 @@
+{
+  "horizon_years": "4-16",
+  "hrs_pairs": 52023,
+  "hrs_people": 8299,
+  "impaired_pairs": 6665,
+  "households": 6543,
+  "winner": "elasticnet",
+  "params": {
+    "alpha": 0.01,
+    "l1_ratio": 0.1
+  },
+  "weights": "pair_weights (each person equal total weight)",
+  "bootstrap": "Household resampling, percentile 95% interval",
+  "bootstrap_repeats": 2000,
+  "seed": 42
+}
